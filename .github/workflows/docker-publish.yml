@@ -17,5 +17,39 @@ jobs:
           password: ${{ secrets.DOCKER_PASS }}
       - name: Build image Docker
         run: docker build -t ${{ secrets.DOCKER_USER }}/sv-univalle:latest .
-      - name: Pusblishid iso docker
+      - name: Publishid iso docker
         run: docker push ${{ secrets.DOCKER_USER }}/sv-univalle:latest
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code (get docker-compose.yml, setup_vm.sh)
+        uses: actions/checkout@v5
+      # configure access SSH
+      - name: Configure agent SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      # copy script from configure to VM OCI
+      - name: Copy script from conf to VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SHH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "setup_vm.sh"
+          target: "~/tmp/"
+          
+      - name: Run script of install in VM
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SHH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script:
+            chmod +x ~/tmp/setup_vm.sh
+            ~/tmp/setup_vm.sh ${{ secrets.SSH_USER }}
+            rm /tmp/setup_vm.sh
+          
+
+
