@@ -38,7 +38,7 @@ jobs:
           username: ${{ secrets.SHH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "setup_vm.sh"
-          target: "~/tmp/"
+          target: "/tmp/"
           
       - name: Run script of install in VM
         uses: appleboy/scp-action@master
@@ -47,8 +47,8 @@ jobs:
           username: ${{ secrets.SHH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script:
-            chmod +x ~/tmp/setup_vm.sh
-            ~/tmp/setup_vm.sh ${{ secrets.SSH_USER }}
+            chmod +x /tmp/setup_vm.sh
+            /tmp/setup_vm.sh ${{ secrets.SSH_USER }}
             rm /tmp/setup_vm.sh
           
 
